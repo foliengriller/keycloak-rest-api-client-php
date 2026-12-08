@@ -164,4 +164,35 @@ class RolesTest extends TestCase
 
         $roles->update('test-realm', $updatedRole);
     }
+
+    public function testGetCompositesById(): void
+    {
+        $query = new Query(
+            '/admin/realms/{realm}/roles-by-id/{role-id}/composites',
+            RoleCollection::class,
+            [
+                'realm' => 'test-realm',
+                'role-id' => 'test-role-id',
+            ],
+        );
+
+        $result = new RoleCollection([new Role(name: 'composite-role')]);
+
+        $queryExecutor = $this->createMock(QueryExecutor::class);
+        $queryExecutor->expects(static::once())
+            ->method('executeQuery')
+            ->with($query)
+            ->willReturn($result);
+
+        $roles = new Roles(
+            $this->createMock(CommandExecutor::class),
+            $queryExecutor,
+            'default-realm',
+        );
+
+        static::assertSame(
+            $result,
+            $roles->getCompositesById('test-role-id', 'test-realm'),
+        );
+    }
 }

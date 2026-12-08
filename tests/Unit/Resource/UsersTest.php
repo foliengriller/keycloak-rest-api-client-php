@@ -505,4 +505,35 @@ class UsersTest extends TestCase
 
         $users->credentials('test-realm', 'test-user-id');
     }
+
+    public function testRetrieveRoleMappings(): void
+    {
+        $query = new Query(
+            '/admin/realms/{realm}/users/{userId}/role-mappings',
+            'array',
+            [
+                'realm' => 'test-realm',
+                'userId' => 'test-user',
+            ],
+        );
+
+        $result = ['realmMappings' => [['id' => 'uuid', 'name' => 'some-name']]];
+
+        $queryExecutor = $this->createMock(QueryExecutor::class);
+        $queryExecutor->expects(static::once())
+            ->method('executeQuery')
+            ->with($query)
+            ->willReturn($result);
+
+        $users = new Users(
+            $this->createMock(CommandExecutor::class),
+            $queryExecutor,
+            'test-realm',
+        );
+
+        static::assertSame(
+            $result,
+            $users->retrieveRoleMappings('test-user'),
+        );
+    }
 }

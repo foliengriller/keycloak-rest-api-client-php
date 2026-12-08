@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Fschmtt\Keycloak\Test\Unit\Resource;
 
 use Fschmtt\Keycloak\Collection\ClientCollection;
+use Fschmtt\Keycloak\Collection\RoleCollection;
 use Fschmtt\Keycloak\Collection\UserSessionCollection;
 use Fschmtt\Keycloak\Http\Command;
 use Fschmtt\Keycloak\Http\CommandExecutor;
@@ -13,9 +14,12 @@ use Fschmtt\Keycloak\Http\Query;
 use Fschmtt\Keycloak\Http\QueryExecutor;
 use Fschmtt\Keycloak\Representation\Client as ClientRepresentation;
 use Fschmtt\Keycloak\Representation\Credential;
+use Fschmtt\Keycloak\Representation\ProtocolMapper;
+use Fschmtt\Keycloak\Representation\Role;
 use Fschmtt\Keycloak\Resource\Clients;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 
 #[CoversClass(Clients::class)]
 class ClientsTest extends TestCase
@@ -277,6 +281,372 @@ class ClientsTest extends TestCase
         static::assertSame(
             $credential,
             $clients->getClientSecret('test-realm', $clientUuid),
+        );
+    }
+
+    public function testRemoveDefaultClientScope(): void
+    {
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/default-client-scopes/{clientScopeId}',
+            Method::DELETE,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+                'clientScopeId' => 'test-scope',
+            ],
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'default-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->removeDefaultClientScope('test-client', 'test-scope', 'test-realm'),
+        );
+    }
+
+    public function testAddOptionalClientScope(): void
+    {
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/optional-client-scopes/{clientScopeId}',
+            Method::PUT,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+                'clientScopeId' => 'test-scope',
+            ],
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'test-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->addOptionalClientScope('test-client', 'test-scope'),
+        );
+    }
+
+    public function testRemoveOptionalClientScope(): void
+    {
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/optional-client-scopes/{clientScopeId}',
+            Method::DELETE,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+                'clientScopeId' => 'test-scope',
+            ],
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'default-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->removeOptionalClientScope('test-client', 'test-scope', 'test-realm'),
+        );
+    }
+
+    public function testAddProtocolMapper(): void
+    {
+        $protocolMapper = new ProtocolMapper(name: 'audience', protocol: 'openid-connect', protocolMapper: 'oidc-audience-mapper');
+
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/protocol-mappers/models',
+            Method::POST,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+            ],
+            $protocolMapper,
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'default-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->addProtocolMapper('test-client', $protocolMapper, 'test-realm'),
+        );
+    }
+
+    public function testUpdateProtocolMapper(): void
+    {
+        $protocolMapper = new ProtocolMapper(id: 'test-mapper', name: 'audience', protocol: 'openid-connect', protocolMapper: 'oidc-audience-mapper');
+
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/protocol-mappers/models/{mapperId}',
+            Method::PUT,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+                'mapperId' => 'test-mapper',
+            ],
+            $protocolMapper,
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'default-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->updateProtocolMapper('test-client', $protocolMapper, 'test-realm'),
+        );
+    }
+
+    public function testDeleteProtocolMapper(): void
+    {
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/protocol-mappers/models/{mapperId}',
+            Method::DELETE,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+                'mapperId' => 'test-mapper',
+            ],
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'default-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->deleteProtocolMapper('test-client', 'test-mapper', 'test-realm'),
+        );
+    }
+
+    public function testGetScopeMappings(): void
+    {
+        $query = new Query(
+            '/admin/realms/{realm}/clients/{clientUuid}/scope-mappings',
+            'array',
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+            ],
+        );
+
+        $result = ['realmMappings' => [['id' => 'uuid', 'name' => 'some-name']]];
+
+        $queryExecutor = $this->createMock(QueryExecutor::class);
+        $queryExecutor->expects(static::once())
+            ->method('executeQuery')
+            ->with($query)
+            ->willReturn($result);
+
+        $clients = new Clients(
+            $this->createMock(CommandExecutor::class),
+            $queryExecutor,
+            'default-realm',
+        );
+
+        static::assertSame(
+            $result,
+            $clients->getScopeMappings('test-client', 'test-realm'),
+        );
+    }
+
+    public function testAddRealmScopeMappings(): void
+    {
+        $roles = new RoleCollection([new Role(id: 'uuid', name: 'some-name')]);
+
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/scope-mappings/realm',
+            Method::POST,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+            ],
+            $roles,
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'default-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->addRealmScopeMappings('test-client', $roles, 'test-realm'),
+        );
+    }
+
+    public function testRemoveRealmScopeMappings(): void
+    {
+        $roles = new RoleCollection([new Role(id: 'uuid', name: 'some-name')]);
+
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/scope-mappings/realm',
+            Method::DELETE,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+            ],
+            $roles,
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'default-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->removeRealmScopeMappings('test-client', $roles, 'test-realm'),
+        );
+    }
+
+    public function testAddClientScopeMappings(): void
+    {
+        $roles = new RoleCollection([new Role(id: 'uuid', name: 'some-name')]);
+
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/scope-mappings/clients/{roleClientUuid}',
+            Method::POST,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+                'roleClientUuid' => 'role-client',
+            ],
+            $roles,
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'default-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->addClientScopeMappings('test-client', 'role-client', $roles, 'test-realm'),
+        );
+    }
+
+    public function testRemoveClientScopeMappings(): void
+    {
+        $roles = new RoleCollection([new Role(id: 'uuid', name: 'some-name')]);
+
+        $command = new Command(
+            '/admin/realms/{realm}/clients/{clientUuid}/scope-mappings/clients/{roleClientUuid}',
+            Method::DELETE,
+            [
+                'realm' => 'test-realm',
+                'clientUuid' => 'test-client',
+                'roleClientUuid' => 'role-client',
+            ],
+            $roles,
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $clients = new Clients(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'default-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $clients->removeClientScopeMappings('test-client', 'role-client', $roles, 'test-realm'),
         );
     }
 }

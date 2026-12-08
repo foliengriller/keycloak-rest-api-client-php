@@ -85,6 +85,21 @@ class Roles extends Resource
         );
     }
 
+    public function getCompositesById(string $roleId, ?string $realm = null): RoleCollection
+    {
+        $realm = $this->getRealm($realm);
+        return $this->queryExecutor->executeQuery(
+            new Query(
+                '/admin/realms/{realm}/roles-by-id/{role-id}/composites',
+                RoleCollection::class,
+                [
+                    'realm' => $realm,
+                    'role-id' => $roleId,
+                ],
+            ),
+        );
+    }
+
     public function addComposite(string $roleId, RoleCollection $roles, ?string $realm = null): ResponseInterface
     {
         $realm = $this->getRealm($realm);
