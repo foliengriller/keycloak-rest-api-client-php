@@ -90,6 +90,21 @@ class Roles extends Resource
         );
     }
 
+    public function getCompositesForClient(string $roleId, string $clientUuid, ?string $realm = null): RoleCollection
+    {
+        return $this->queryExecutor->executeQuery(
+            new Query(
+                '/admin/realms/{realm}/roles-by-id/{role-id}/composites/clients/{clientUuid}',
+                RoleCollection::class,
+                [
+                    'realm' => $this->getRealm($realm),
+                    'role-id' => $roleId,
+                    'clientUuid' => $clientUuid,
+                ],
+            ),
+        );
+    }
+
     public function addComposite(string $roleId, RoleCollection $roles, ?string $realm = null): ResponseInterface
     {
         $realm = $this->getRealm($realm);

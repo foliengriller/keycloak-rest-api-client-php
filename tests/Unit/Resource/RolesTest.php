@@ -14,6 +14,7 @@ use Fschmtt\Keycloak\Representation\Role;
 use Fschmtt\Keycloak\Resource\Roles;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 
 #[CoversClass(Roles::class)]
 class RolesTest extends TestCase
@@ -42,6 +43,7 @@ class RolesTest extends TestCase
         $clients = new Roles(
             $this->createMock(CommandExecutor::class),
             $queryExecutor,
+            'test-realm',
         );
 
         static::assertSame(
@@ -72,6 +74,7 @@ class RolesTest extends TestCase
         $clients = new Roles(
             $this->createMock(CommandExecutor::class),
             $queryExecutor,
+            'test-realm',
         );
 
         static::assertSame(
@@ -101,6 +104,7 @@ class RolesTest extends TestCase
         $roles = new Roles(
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
+            'test-realm',
         );
 
         $roles->create($createdRole, realm: 'test-realm');
@@ -130,6 +134,7 @@ class RolesTest extends TestCase
         $roles = new Roles(
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
+            'test-realm',
         );
 
         $roles->delete($deletedRoleName, realm: 'test-realm');
@@ -160,8 +165,79 @@ class RolesTest extends TestCase
         $roles = new Roles(
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
+            'test-realm',
         );
 
         $roles->update($updatedRole, realm: 'test-realm');
+    }
+
+    public function testGetCompositesForClient(): void
+    {
+        $query = new Query(
+            '/admin/realms/{realm}/roles-by-id/{role-id}/composites/clients/{clientUuid}',
+            RoleCollection::class,
+            [
+                'realm' => 'test-realm',
+                'role-id' => 'test-role-id',
+                'clientUuid' => 'test-client-uuid',
+            ],
+        );
+
+        $composites = new RoleCollection([
+            new Role(id: 'composite-role-1'),
+        ]);
+
+        $queryExecutor = $this->createMock(QueryExecutor::class);
+        $queryExecutor->expects(static::once())
+            ->method('executeQuery')
+            ->with($query)
+            ->willReturn($composites);
+
+        $roles = new Roles(
+            $this->createMock(CommandExecutor::class),
+            $queryExecutor,
+            'test-realm',
+        );
+
+        static::assertSame(
+            $composites,
+            $roles->getCompositesForClient('test-role-id', 'test-client-uuid', realm: 'test-realm'),
+        );
+    }
+
+    public function testAddComposite(): void
+    {
+        $composites = new RoleCollection([
+            new Role(id: 'composite-role-1'),
+        ]);
+
+        $command = new Command(
+            '/admin/realms/{realm}/roles-by-id/{role-id}/composites',
+            Method::POST,
+            [
+                'realm' => 'test-realm',
+                'role-id' => 'test-role-id',
+            ],
+            $composites,
+        );
+
+        $response = $this->createMock(ResponseInterface::class);
+
+        $commandExecutor = $this->createMock(CommandExecutor::class);
+        $commandExecutor->expects(static::once())
+            ->method('executeCommand')
+            ->with($command)
+            ->willReturn($response);
+
+        $roles = new Roles(
+            $commandExecutor,
+            $this->createMock(QueryExecutor::class),
+            'test-realm',
+        );
+
+        static::assertSame(
+            $response,
+            $roles->addComposite('test-role-id', $composites, realm: 'test-realm'),
+        );
     }
 }
