@@ -36,7 +36,7 @@ class AttackDetectionTest extends TestCase
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
         );
-        $attackDetection->clear('realm');
+        $attackDetection->clear(realm: 'realm');
     }
 
     public function testClearAttackDetectionForSingleUserInRealm(): void
@@ -59,7 +59,7 @@ class AttackDetectionTest extends TestCase
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
         );
-        $attackDetection->clearUser('realm', 'userId');
+        $attackDetection->clearUser('userId', realm: 'realm');
     }
 
     public function testGetAttackDetectionForSingleUserInRealm(): void
@@ -83,6 +83,6 @@ class AttackDetectionTest extends TestCase
             $this->createMock(CommandExecutor::class),
             $queryExecutor,
         );
-        $attackDetection->userStatus('realm', 'userId');
+        $attackDetection->userStatus('userId', realm: 'realm');
     }
 }

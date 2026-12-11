@@ -16,8 +16,9 @@ use Fschmtt\Keycloak\Representation\Role;
 
 class Groups extends Resource
 {
-    public function all(string $realm, ?Criteria $criteria = null): GroupCollection
+    public function all(?Criteria $criteria = null, ?string $realm = null): GroupCollection
     {
+        $realm = $this->getRealm($realm);
         return $this->queryExecutor->executeQuery(
             new Query(
                 '/admin/realms/{realm}/groups',
@@ -45,8 +46,9 @@ class Groups extends Resource
         );
     }
 
-    public function children(string $realm, string $groupId, ?Criteria $criteria = null): GroupCollection
+    public function children(string $groupId, ?Criteria $criteria = null, ?string $realm = null): GroupCollection
     {
+        $realm = $this->getRealm($realm);
         return $this->queryExecutor->executeQuery(
             new Query(
                 '/admin/realms/{realm}/groups/{groupId}/children',
@@ -60,8 +62,9 @@ class Groups extends Resource
         );
     }
 
-    public function members(string $realm, string $groupId, ?Criteria $criteria = null): UserCollection
+    public function members(string $groupId, ?Criteria $criteria = null, ?string $realm = null): UserCollection
     {
+        $realm = $this->getRealm($realm);
         return $this->queryExecutor->executeQuery(
             new Query(
                 '/admin/realms/{realm}/groups/{groupId}/members',
@@ -75,8 +78,9 @@ class Groups extends Resource
         );
     }
 
-    public function get(string $realm, string $groupId): Group
+    public function get(string $groupId, ?string $realm = null): Group
     {
+        $realm = $this->getRealm($realm);
         return $this->queryExecutor->executeQuery(
             new Query(
                 '/admin/realms/{realm}/groups/{groupId}',
@@ -89,8 +93,9 @@ class Groups extends Resource
         );
     }
 
-    public function create(string $realm, Group $group): void
+    public function create(Group $group, ?string $realm = null): void
     {
+        $realm = $this->getRealm($realm);
         $this->commandExecutor->executeCommand(
             new Command(
                 '/admin/realms/{realm}/groups',
@@ -103,8 +108,9 @@ class Groups extends Resource
         );
     }
 
-    public function createChild(string $realm, Group $group, string $parentGroupId): void
+    public function createChild(Group $group, string $parentGroupId, ?string $realm = null): void
     {
+        $realm = $this->getRealm($realm);
         $this->commandExecutor->executeCommand(
             new Command(
                 '/admin/realms/{realm}/groups/{groupId}/children',
@@ -118,8 +124,9 @@ class Groups extends Resource
         );
     }
 
-    public function update(string $realm, string $groupId, Group $updatedGroup): void
+    public function update(string $groupId, Group $updatedGroup, ?string $realm = null): void
     {
+        $realm = $this->getRealm($realm);
         $this->commandExecutor->executeCommand(
             new Command(
                 '/admin/realms/{realm}/groups/{groupId}',
@@ -133,8 +140,9 @@ class Groups extends Resource
         );
     }
 
-    public function delete(string $realm, string $groupId): void
+    public function delete(string $groupId, ?string $realm = null): void
     {
+        $realm = $this->getRealm($realm);
         $this->commandExecutor->executeCommand(
             new Command(
                 '/admin/realms/{realm}/groups/{groupId}',
