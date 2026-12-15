@@ -43,7 +43,7 @@ class RealmsTest extends TestCase
         static::assertFalse($realm->getRegistrationAllowed());
 
         $realm = $realm->withRegistrationAllowed(true);
-        $realm = $this->getKeycloak()->realms()->update($realm->getRealm(), $realm);
+        $realm = $this->getKeycloak()->realms()->update($realm, realm: $realm->getRealm());
 
         static::assertTrue($realm->getRegistrationAllowed());
     }
@@ -65,35 +65,35 @@ class RealmsTest extends TestCase
 
         $realm = new Realm(realm: 'master');
 
-        $this->getKeycloak()->realms()->clearKeysCache($realm->getRealm());
-        $this->getKeycloak()->realms()->clearRealmCache($realm->getRealm());
-        $this->getKeycloak()->realms()->clearUserCache($realm->getRealm());
+        $this->getKeycloak()->realms()->clearKeysCache(realm: $realm->getRealm());
+        $this->getKeycloak()->realms()->clearRealmCache(realm: $realm->getRealm());
+        $this->getKeycloak()->realms()->clearUserCache(realm: $realm->getRealm());
     }
 
     public function testCanClearKeysCache(): void
     {
         $this->expectNotToPerformAssertions();
 
-        $this->getKeycloak()->realms()->clearKeysCache('master');
+        $this->getKeycloak()->realms()->clearKeysCache(realm: 'master');
     }
 
     public function testCanClearRealmCache(): void
     {
         $this->expectNotToPerformAssertions();
 
-        $this->getKeycloak()->realms()->clearRealmCache('master');
+        $this->getKeycloak()->realms()->clearRealmCache(realm: 'master');
     }
 
     public function testCanClearUserCache(): void
     {
         $this->expectNotToPerformAssertions();
 
-        $this->getKeycloak()->realms()->clearUserCache('master');
+        $this->getKeycloak()->realms()->clearUserCache(realm: 'master');
     }
 
     public function testCanGetAdminEvents(): void
     {
-        $adminEvents = $this->getKeycloak()->realms()->adminEvents('master');
+        $adminEvents = $this->getKeycloak()->realms()->adminEvents(realm: 'master');
 
         static::assertEmpty($adminEvents);
     }
@@ -102,7 +102,7 @@ class RealmsTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        $this->getKeycloak()->realms()->deleteAdminEvents('master');
+        $this->getKeycloak()->realms()->deleteAdminEvents(realm: 'master');
     }
 
     public function testCanUpdateRealmAttributes(): void
@@ -115,7 +115,7 @@ class RealmsTest extends TestCase
             'termsUrl' => 'https://example.com/terms',
         ]));
 
-        $this->getKeycloak()->realms()->update($realm->getRealm(), $realm);
+        $this->getKeycloak()->realms()->update($realm, realm: $realm->getRealm());
 
         $updatedRealm = $this->getKeycloak()->realms()->get(realm: $realm->getRealm());
 

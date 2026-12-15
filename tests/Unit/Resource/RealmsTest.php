@@ -127,7 +127,7 @@ class RealmsTest extends TestCase
             $commandExecutor,
             $queryExecutor,
         );
-        $realm = $realms->update('to-be-updated-realm', $updatedRealm);
+        $realm = $realms->update($updatedRealm, realm: 'to-be-updated-realm');
 
         static::assertSame('Updated Realm', $realm->getDisplayName());
     }
@@ -151,7 +151,7 @@ class RealmsTest extends TestCase
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
         );
-        $realms->delete('to-be-deleted-realm');
+        $realms->delete(realm: 'to-be-deleted-realm');
     }
 
     public function testGetAdminEvents(): void
@@ -176,7 +176,7 @@ class RealmsTest extends TestCase
             $this->createMock(CommandExecutor::class),
             $queryExecutor,
         );
-        $adminEvents = $realms->adminEvents('realm-with-admin-events');
+        $adminEvents = $realms->adminEvents(realm: 'realm-with-admin-events');
 
         static::assertCount(2, $adminEvents);
     }
@@ -200,7 +200,7 @@ class RealmsTest extends TestCase
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
         );
-        $realms->deleteAdminEvents('realm-with-admin-events');
+        $realms->deleteAdminEvents(realm: 'realm-with-admin-events');
     }
 
     public function testClearKeysCache(): void
@@ -222,7 +222,7 @@ class RealmsTest extends TestCase
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
         );
-        $realms->clearKeysCache('realm-with-cache');
+        $realms->clearKeysCache(realm: 'realm-with-cache');
     }
 
     public function testClearRealmCache(): void
@@ -244,7 +244,7 @@ class RealmsTest extends TestCase
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
         );
-        $realms->clearRealmCache('realm-with-cache');
+        $realms->clearRealmCache(realm: 'realm-with-cache');
     }
 
     public function testClearUserCache(): void
@@ -266,7 +266,7 @@ class RealmsTest extends TestCase
             $commandExecutor,
             $this->createMock(QueryExecutor::class),
         );
-        $realms->clearUserCache('realm-with-cache');
+        $realms->clearUserCache(realm: 'realm-with-cache');
     }
 
     public function testGetKeys(): void
@@ -290,6 +290,6 @@ class RealmsTest extends TestCase
             $queryExecutor,
         );
 
-        $realms->keys('realm-with-keys');
+        $realms->keys(realm: 'realm-with-keys');
     }
 }

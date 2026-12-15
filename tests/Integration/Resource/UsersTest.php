@@ -77,10 +77,10 @@ class UsersTest extends TestCase
         $groups = $this->getKeycloak()->groups();
         $groupName = Uuid::uuid4()->toString();
         $groups->create(
-            'master',
             new Group(name: $groupName),
+            realm: 'master',
         );
-        $group = $groups->all('master')->first();
+        $group = $groups->all(realm: 'master')->first();
         static::assertInstanceOf(Group::class, $group);
 
         // join group
@@ -93,7 +93,7 @@ class UsersTest extends TestCase
         static::assertSame($group->getId(), $userFirstGroup->getId());
 
         // get group members
-        $groupMembers = $groups->members('master', $group->getId());
+        $groupMembers = $groups->members($group->getId(), realm: 'master');
         static::assertSame(1, $groupMembers->count());
         static::assertInstanceOf(User::class, $groupMembers->first());
         static::assertSame($user->getId(), $groupMembers->first()->getId());
@@ -105,16 +105,16 @@ class UsersTest extends TestCase
         static::assertGreaterThanOrEqual(0, $userGroups->count());
 
         // remove the temp group
-        $groups->delete('master', $group->getId());
+        $groups->delete($group->getId(), realm: 'master');
     }
 
     public function testAddRemoveRealmRoleUser(): void
     {
         try {
             // create a role required for our test
-            $this->getKeycloak()->roles()->create('master', new Role(
+            $this->getKeycloak()->roles()->create(new Role(
                 name: 'test-user-role',
-            ));
+            ), realm: 'master');
 
             $users = $this->getKeycloak()->users();
             $user = $users->all('master')->first();
@@ -151,7 +151,7 @@ class UsersTest extends TestCase
             $availableRoles = $users->retrieveAvailableRealmRoles('master', $user->getId());
             static::assertEquals($availableRolesCount, $availableRoles->count());
         } finally {
-            $this->getKeycloak()->roles()->delete('master', 'test-user-role');
+            $this->getKeycloak()->roles()->delete('test-user-role', realm: 'master');
         }
     }
 

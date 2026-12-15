@@ -14,7 +14,7 @@ $keycloak = (new Builder())
 
 $realm = $keycloak->realms()->get('master');
 
-$adminEvents = $keycloak->realms()->adminEvents($realm->getRealm());
+$adminEvents = $keycloak->realms()->adminEvents(realm: $realm->getRealm());
 
 echo sprintf('The following %d admin events happened on realm "%s":%s', count($adminEvents), $realm->getRealm(), PHP_EOL);
 

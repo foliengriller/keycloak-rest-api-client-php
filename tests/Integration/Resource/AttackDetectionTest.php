@@ -25,20 +25,20 @@ class AttackDetectionTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        $this->getKeycloak()->attackDetection()->clear($this->realm);
+        $this->getKeycloak()->attackDetection()->clear(realm: $this->realm);
     }
 
     public function testCanClearAttackDetectionForUser(): void
     {
         $this->expectNotToPerformAssertions();
 
-        $this->getKeycloak()->attackDetection()->clearUser($this->realm, $this->userId);
+        $this->getKeycloak()->attackDetection()->clearUser($this->userId, realm: $this->realm);
     }
 
     public function testCanGetAttackDetectionForUser(): void
     {
         $this->expectNotToPerformAssertions();
 
-        $this->getKeycloak()->attackDetection()->userStatus($this->realm, $this->userId);
+        $this->getKeycloak()->attackDetection()->userStatus($this->userId, realm: $this->realm);
     }
 }

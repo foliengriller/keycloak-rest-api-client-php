@@ -14,8 +14,9 @@ use Psr\Http\Message\ResponseInterface;
 
 class Roles extends Resource
 {
-    public function all(string $realm, ?Criteria $criteria = null): RoleCollection
+    public function all(?Criteria $criteria = null, ?string $realm = null): RoleCollection
     {
+        $realm = $this->getRealm($realm);
         return $this->queryExecutor->executeQuery(
             new Query(
                 '/admin/realms/{realm}/roles',
@@ -28,8 +29,9 @@ class Roles extends Resource
         );
     }
 
-    public function get(string $realm, string $roleName): Role
+    public function get(string $roleName, ?string $realm = null): Role
     {
+        $realm = $this->getRealm($realm);
         return $this->queryExecutor->executeQuery(
             new Query(
                 '/admin/realms/{realm}/roles/{roleName}',
@@ -42,8 +44,9 @@ class Roles extends Resource
         );
     }
 
-    public function create(string $realm, Role $role): void
+    public function create(Role $role, ?string $realm = null): void
     {
+        $realm = $this->getRealm($realm);
         $this->commandExecutor->executeCommand(
             new Command(
                 '/admin/realms/{realm}/roles',
@@ -56,8 +59,9 @@ class Roles extends Resource
         );
     }
 
-    public function delete(string $realm, string $roleName): void
+    public function delete(string $roleName, ?string $realm = null): void
     {
+        $realm = $this->getRealm($realm);
         $this->commandExecutor->executeCommand(
             new Command(
                 '/admin/realms/{realm}/roles/{roleName}',
@@ -70,8 +74,9 @@ class Roles extends Resource
         );
     }
 
-    public function update(string $realm, Role $role): void
+    public function update(Role $role, ?string $realm = null): void
     {
+        $realm = $this->getRealm($realm);
         $this->commandExecutor->executeCommand(
             new Command(
                 '/admin/realms/{realm}/roles/{roleName}',
@@ -95,6 +100,21 @@ class Roles extends Resource
                 [
                     'realm' => $realm,
                     'role-id' => $roleId,
+                ],
+            ),
+        );
+    }
+               
+    public function getCompositesForClient(string $roleId, string $clientUuid, ?string $realm = null): RoleCollection
+    {
+        return $this->queryExecutor->executeQuery(
+            new Query(
+                '/admin/realms/{realm}/roles-by-id/{role-id}/composites/clients/{clientUuid}',
+                RoleCollection::class,
+                [
+                    'realm' => $this->getRealm($realm),
+                    'role-id' => $roleId,
+                    'clientUuid' => $clientUuid,
                 ],
             ),
         );
