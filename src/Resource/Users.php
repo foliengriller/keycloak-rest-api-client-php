@@ -296,6 +296,26 @@ class Users extends Resource
     }
 
 
+    /**
+     * Direct (non-composite-expanded) role mappings of a user.
+     *
+     * @return array{realmMappings?: array<int, array<string, mixed>>, clientMappings?: array<string, array{id: string, client: string, mappings: array<int, array<string, mixed>>}>}
+     */
+    public function retrieveRoleMappings(string $userId, ?string $realm = null): array
+    {
+        $realm = $this->getRealm($realm);
+        return $this->queryExecutor->executeQuery(
+            new Query(
+                '/admin/realms/{realm}/users/{userId}/role-mappings',
+                'array',
+                [
+                    'realm' => $realm,
+                    'userId' => $userId,
+                ],
+            ),
+        );
+    }
+
     public function retrieveClientRoles(string $userId, string $clientUuid, ?string $realm = null): RoleCollection
     {
         $realm = $this->getRealm($realm);
