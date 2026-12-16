@@ -114,6 +114,22 @@ class Clients extends Resource
         );
     }
 
+    /**
+     * @return list<array{id: string, clientId: string, active: int|string}>
+     */
+    public function getSessionStats(?string $realm = null): array
+    {
+        return $this->queryExecutor->executeQuery(
+            new Query(
+                '/admin/realms/{realm}/client-session-stats',
+                'array',
+                [
+                    'realm' => $this->getRealm($realm),
+                ],
+            ),
+        );
+    }
+
     public function getUserSessions(string $clientUuid, ?Criteria $criteria = null, ?string $realm = null): UserSessionCollection
     {
         $realm = $this->getRealm($realm);

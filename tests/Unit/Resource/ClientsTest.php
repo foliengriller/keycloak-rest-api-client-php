@@ -649,4 +649,36 @@ class ClientsTest extends TestCase
             $clients->removeClientScopeMappings('test-client', 'role-client', $roles, 'test-realm'),
         );
     }
+
+    public function testGetSessionStats(): void
+    {
+        $query = new Query(
+            '/admin/realms/{realm}/client-session-stats',
+            'array',
+            [
+                'realm' => 'test-realm',
+            ],
+        );
+
+        $sessionStats = [
+            ['clientId' => 'test-client-1', 'active' => '2'],
+        ];
+
+        $queryExecutor = $this->createMock(QueryExecutor::class);
+        $queryExecutor->expects(static::once())
+            ->method('executeQuery')
+            ->with($query)
+            ->willReturn($sessionStats);
+
+        $clients = new Clients(
+            $this->createMock(CommandExecutor::class),
+            $queryExecutor,
+            'test-realm',
+        );
+
+        static::assertSame(
+            $sessionStats,
+            $clients->getSessionStats(realm: 'test-realm'),
+        );
+    }
 }
