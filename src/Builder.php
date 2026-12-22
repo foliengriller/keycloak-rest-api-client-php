@@ -23,6 +23,8 @@ class Builder
 
     private ?string $version = null;
 
+    private ?string $realm = null;
+
     public function __construct()
     {
         $this->tokenStorage = new InMemoryTokenStorage();
@@ -53,6 +55,13 @@ class Builder
     public function withHttpClient(ClientInterface $client): self
     {
         $this->httpClient = $client;
+
+        return $this;
+    }
+
+    public function withRealm(string $realm): self
+    {
+        $this->realm = $realm;
 
         return $this;
     }
@@ -89,6 +98,7 @@ class Builder
         // @phpstan-ignore method.deprecated
         return new Keycloak(
             baseUrl: $this->baseUrl,
+            realm: $this->realm,
             tokenStorage: $this->tokenStorage,
             httpClient: $this->httpClient,
             grantType: $this->grantType,
