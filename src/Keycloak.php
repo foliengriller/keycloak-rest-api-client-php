@@ -166,7 +166,7 @@ class Keycloak
     {
         $this->fetchVersion();
 
-        return new Groups($this->commandExecutor, $this->queryExecutor, $this->defaultRealm);
+        return new Groups($this->commandExecutor, $this->queryExecutor, $this->getRealm());
     }
 
     /**
@@ -176,7 +176,7 @@ class Keycloak
     {
         $this->fetchVersion();
 
-        return new ClientScopes($this->commandExecutor, $this->queryExecutor, $this->defaultRealm);
+        return new ClientScopes($this->commandExecutor, $this->queryExecutor, $this->getRealm());
     }
 
     /**
@@ -198,6 +198,10 @@ class Keycloak
 
         return new Organizations($this->commandExecutor, $this->queryExecutor, $this->getRealm());
     }
+
+    /**
+     * @throws VersionDetectionException
+     */
     public function identityProviders(): IdentityProviders
     {
         $this->fetchVersion();
